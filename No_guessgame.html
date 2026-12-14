@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Number Guessing Game</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #172554, #2563eb);
+      font-family: Arial, sans-serif;
+      color: #172033;
+    }
+
+    .game {
+      width: min(100%, 420px);
+      padding: 28px;
+      border-radius: 18px;
+      background: white;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.25);
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      color: #1d4ed8;
+    }
+
+    .instructions {
+      margin: 0 0 22px;
+      color: #586174;
+      line-height: 1.5;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      text-align: left;
+      font-weight: bold;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 1.1rem;
+    }
+
+    input:focus {
+      border-color: #2563eb;
+      outline: 3px solid #bfdbfe;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    button {
+      flex: 1;
+      padding: 12px;
+      border: 0;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #guessButton {
+      color: white;
+      background: #2563eb;
+    }
+
+    #guessButton:hover {
+      background: #1d4ed8;
+    }
+
+    #newGameButton {
+      color: #17331f;
+      background: #86efac;
+    }
+
+    #newGameButton:hover {
+      background: #4ade80;
+    }
+
+    #message {
+      min-height: 30px;
+      margin: 20px 0 8px;
+      font-size: 1.1rem;
+      font-weight: bold;
+    }
+
+    #attempts {
+      margin: 0;
+      color: #586174;
+    }
+  </style>
+</head>
+<body>
+  <main class="game">
+    <h1>Number Guessing Game</h1>
+    <p class="instructions">
+      I have chosen a number between 1 and 1000.
+      Try to guess it!
+    </p>
+
+    <form id="guessForm">
+      <label for="guessInput">Enter your guess:</label>
+      <input
+        id="guessInput"
+        type="number"
+        min="1"
+        max="100"
+        placeholder="1 to 100"
+        required
+        autofocus
+      >
+
+      <div class="buttons">
+        <button id="guessButton" type="submit">Guess</button>
+        <button id="newGameButton" type="button">New Game</button>
+      </div>
+    </form>
+
+    <p id="message" aria-live="polite">What is your first guess?</p>
+    <p id="attempts">Guesses: 0</p>
+  </main>
+
+  <script>
+    const guessForm = document.getElementById("guessForm");
+    const guessInput = document.getElementById("guessInput");
+    const message = document.getElementById("message");
+    const attemptsText = document.getElementById("attempts");
+    const guessButton = document.getElementById("guessButton");
+    const newGameButton = document.getElementById("newGameButton");
+
+    let randomNumber;
+    let numberOfGuesses;
+    let gameOver;
+
+    function startNewGame() {
+      randomNumber = Math.floor(Math.random() * 100) + 1;
+      numberOfGuesses = 0;
+      gameOver = false;
+
+      guessInput.value = "";
+      guessInput.disabled = false;
+      guessButton.disabled = false;
+      message.textContent = "What is your first guess?";
+      attemptsText.textContent = "Guesses: 0";
+      guessInput.focus();
+    }
+
+    guessForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      if (gameOver) return;
+
+      const guess = Number(guessInput.value);
+
+      if (!Number.isInteger(guess) || guess < 1 || guess > 100) {
+        message.textContent = "Please enter a whole number from 1 to 100.";
+        guessInput.focus();
+        return;
+      }
+
+      numberOfGuesses++;
+      attemptsText.textContent = `Guesses: ${numberOfGuesses}`;
+
+      if (guess < randomNumber) {
+        message.textContent = "Try a higher number!";
+      } else if (guess > randomNumber) {
+        message.textContent = "Try a lower number!";
+      } else {
+        message.textContent =
+          `🎉 Congratulations! You guessed the number in ${numberOfGuesses} guesses!`;
+        gameOver = true;
+        guessInput.disabled = true;
+        guessButton.disabled = true;
+      }
+
+      guessInput.value = "";
+      if (!gameOver) guessInput.focus();
+    });
+
+    newGameButton.addEventListener("click", startNewGame);
+
+    startNewGame();
+  </script>
+</body>
+</html>
